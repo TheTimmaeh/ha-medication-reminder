@@ -100,18 +100,24 @@ action:
           entity_id: "{{ ent }}"
         data:
           minutes: "{{ snooze_minutes | int(30) }}"
-  - action: "notify.{{ notify_service }}"
+  - action: notify.send_message
+    target:
+      entity_id: "{{ 'notify.' ~ notify_service }}"
     data:
       message: "clear_notification"
       data:
         tag: "med_{{ oid }}"
-  - action: "notify.{{ notify_service }}"
+  - action: notify.send_message
+    target:
+      entity_id: "{{ 'notify.' ~ notify_service }}"
     data:
       message: "clear_notification"
       data:
         tag: "med_missed_{{ oid }}"
   # Clear the grouped reminder for this dose's slot too (a no-op if there is none).
-  - action: "notify.{{ notify_service }}"
+  - action: notify.send_message
+    target:
+      entity_id: "{{ 'notify.' ~ notify_service }}"
     data:
       message: "clear_notification"
       data:
