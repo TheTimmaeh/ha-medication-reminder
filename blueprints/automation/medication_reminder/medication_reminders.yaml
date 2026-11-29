@@ -164,7 +164,9 @@ action:
             - conditions:
                 - "{{ reminder_due and (not groupable or group_n <= 1) }}"
               sequence:
-                - action: "notify.{{ notify_service }}"
+                - action: notify.send_message
+                  target:
+                    entity_id: "{{ 'notify.' ~ notify_service }}"
                   data:
                     title: "💊 {{ patient }} ({{ clock }})"
                     message: "Give {{ patient }}'s medication: {{ meds }}. Has it been given?"
@@ -175,7 +177,9 @@ action:
             - conditions:
                 - "{{ reminder_due and groupable and group_n > 1 and is_rep }}"
               sequence:
-                - action: "notify.{{ notify_service }}"
+                - action: notify.send_message
+                  target:
+                    entity_id: "{{ 'notify.' ~ notify_service }}"
                   data:
                     title: "💊 {{ patient }} ({{ clock }})"
                     message: "{{ group_n }} doses due: {{ slot_meds }}. Open the dashboard to handle them."
@@ -198,7 +202,9 @@ action:
                          {"tag": "med_missed_" ~ oid, "priority": "high", "ttl": 0,
                           "push": {"interruption-level": "time-sensitive"},
                           "actions": actions}) | combine(nav) }}
-                - action: "notify.{{ notify_service }}"
+                - action: notify.send_message
+                  target:
+                    entity_id: "{{ 'notify.' ~ notify_service }}"
                   data:
                     title: "⚠️ MISSED: {{ patient }} ({{ clock }})"
                     message: "{{ patient }}'s {{ clock }} dose ({{ meds }}) was NOT marked given. Please check on it."
