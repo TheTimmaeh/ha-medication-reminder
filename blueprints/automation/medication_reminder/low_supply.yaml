@@ -51,7 +51,9 @@ action:
             patient: "{{ state_attr(ent, 'patient') }}"
             low: "{{ (state_attr(ent, 'low') or []) | join(', ') }}"
             notify_service: "{{ state_attr(ent, 'notify_service') or default_notify }}"
-        - action: "notify.{{ notify_service }}"
+        - action: notify.send_message
+          target:
+            entity_id: "{{ 'notify.' ~ notify_service }}"
           data:
             title: "💊 Refill soon: {{ patient }}"
             message: "Low medication supply for {{ patient }}: {{ low }}."
