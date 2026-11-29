@@ -66,7 +66,9 @@ action:
               mins_early: "{{ trigger.event.data.minutes_early }}"
               notify_service: "{{ trigger.event.data.notify_service or default_notify }}"
               clock: "{{ (as_timestamp(today_at(trigger.event.data.dose_time)) | timestamp_custom('%H:%M')) if state_attr(trigger.event.data.entity_id, 'time_format') == '24h' else (as_timestamp(today_at(trigger.event.data.dose_time)) | timestamp_custom('%I:%M %p')).lstrip('0') }}"
-          - action: "notify.{{ notify_service }}"
+          - action: notify.send_message
+            target:
+              entity_id: "{{ 'notify.' ~ notify_service }}"
             data:
               title: "⚠️ Given early: {{ patient }}"
               message: "{{ patient }}'s {{ clock }} dose ({{ meds }}) was marked given {{ mins_early }} min early. Was that on purpose?"
@@ -87,7 +89,9 @@ action:
           - action: switch.turn_off
             target:
               entity_id: "{{ ent }}"
-          - action: "notify.{{ notify_service }}"
+          - action: notify.send_message
+            target:
+              entity_id: "{{ 'notify.' ~ notify_service }}"
             data:
               message: "clear_notification"
               data:
@@ -101,7 +105,9 @@ action:
               oid: "{{ trigger.event.data.action | replace('MED_KEEP_', '') }}"
               ent: "switch.{{ oid }}"
               notify_service: "{{ state_attr(ent, 'notify_service') or default_notify }}"
-          - action: "notify.{{ notify_service }}"
+          - action: notify.send_message
+            target:
+              entity_id: "{{ 'notify.' ~ notify_service }}"
             data:
               message: "clear_notification"
               data:
